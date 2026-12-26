@@ -1,0 +1,1698 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="India GST Invoice Calculator (IN) — split 5%, 12%, 18%, 28% inclusive or exclusive GST into Intra-state CGST + SGST/UTGST or Inter-state IGST offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IN GST CGST/SGST/IGST">
+  <meta property="og:description" content="Split India GST (5%/12%/18%/28%) inclusive or exclusive amounts into CGST+SGST or IGST offline.">
+  <title>IN GST CGST/SGST/IGST</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --sgst: #54836b;
+  --igst: #8c5a2b;
+  --igst-soft: #f7efe6;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Noto Sans Devanagari", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 8px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-supply="inter"] {
+  background: var(--igst-soft);
+  color: var(--igst);
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#heroAmount {
+  font-size: clamp(2rem, 6.8vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.split-bar-wrap {
+  display: grid;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.split-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--soft);
+  gap: 1px;
+}
+
+.seg-base { background: #c5cbbd; transition: width .15s ease }
+.seg-cgst { background: var(--accent); transition: width .15s ease }
+.seg-sgst { background: var(--sgst); transition: width .15s ease }
+.seg-igst { background: var(--igst); transition: width .15s ease }
+
+.bar-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bar-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.dot-base { background: #c5cbbd }
+.dot-cgst { background: var(--accent) }
+.dot-sgst { background: var(--sgst) }
+.dot-igst { background: var(--igst) }
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.seg-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn, .slab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.mode-btn strong { font-size: 0.88rem }
+.mode-btn small { font-size: 0.72rem; color: var(--muted) }
+
+.slab-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.slab-btn strong {
+  font-size: 1.02rem;
+  font-variant-numeric: tabular-nums;
+}
+.slab-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mode-btn[aria-pressed="true"],
+.slab-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.mode-btn[aria-pressed="true"] small,
+.slab-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.amount-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.link-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.amount-box {
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding-inline: 12px 4px;
+  min-height: 52px;
+}
+
+.amount-box:focus-within {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
+.currency-prefix {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-inline-end: 6px;
+}
+
+#amountInput {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 6px;
+  cursor: text;
+  outline: none;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.preset-btn {
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.breakdown-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: grid;
+  gap: 3px;
+  transition: opacity .15s ease;
+}
+
+.bd-cell.is-dimmed {
+  opacity: 0.45;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+}
+
+.totals-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.total-item {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.total-item span {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.total-item strong {
+  font-size: 1.05rem;
+}
+
+.total-item-main {
+  background: var(--accent-soft);
+  border-color: #c9ddd1;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.8rem }
+.accent-text { color: var(--accent) }
+
+.words-box {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 2px 2px;
+  border-top: 1px solid var(--line);
+}
+
+.words-text {
+  font-size: 0.86rem;
+  color: var(--ink);
+  font-weight: 500;
+  user-select: text;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .two-col { grid-template-columns: 1fr }
+  .slab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .preset-row { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .totals-row { grid-template-columns: 1fr }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share { display: block; width: 100%; margin-top: .75rem; background: var(--soft); border: 1px solid var(--line); font-weight: 600; overflow-wrap: anywhere }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IN GST CGST/SGST/IGST</strong>
+          <span class="region-badge" data-text="regionBadge">IN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="heroLabel" class="label">Invoice Total (incl. GST)</span>
+        <span id="statusPill" class="status-pill" data-supply="intra">Intra-state · CGST 9% + SGST 9%</span>
+      </div>
+      <div class="hero-metric">
+        <output id="heroAmount" dir="ltr">₹11,800.00</output>
+      </div>
+      <div id="heroSub" class="sub-metric" dir="ltr">Taxable: ₹10,000.00 · Total GST: ₹1,800.00</div>
+      <div class="split-bar-wrap">
+        <div class="split-bar" aria-hidden="true">
+          <span id="segBase" class="seg-base" style="width: 84.75%"></span>
+          <span id="segCgst" class="seg-cgst" style="width: 7.625%"></span>
+          <span id="segSgst" class="seg-sgst" style="width: 7.625%"></span>
+          <span id="segIgst" class="seg-igst" style="width: 0%"></span>
+        </div>
+        <div id="barLegend" class="bar-legend" dir="ltr"></div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="two-col">
+        <div class="field">
+          <span class="label" data-text="supplyLabel">Place of supply</span>
+          <div class="seg-row" role="group">
+            <button type="button" class="mode-btn" data-supply="intra">
+              <strong data-text="supplyIntra">Intra-state</strong>
+              <small data-text="supplyIntraSub">CGST + SGST / UTGST</small>
+            </button>
+            <button type="button" class="mode-btn" data-supply="inter">
+              <strong data-text="supplyInter">Inter-state</strong>
+              <small data-text="supplyInterSub">IGST (across states)</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="modeLabel">GST calculation mode</span>
+          <div class="seg-row" role="group">
+            <button type="button" class="mode-btn" data-mode="exclusive">
+              <strong data-text="modeExclusive">Exclusive (+ GST)</strong>
+              <small data-text="modeExclusiveSub">Base → Invoice Total</small>
+            </button>
+            <button type="button" class="mode-btn" data-mode="inclusive">
+              <strong data-text="modeInclusive">Inclusive (Extract GST)</strong>
+              <small data-text="modeInclusiveSub">Total → Taxable Base</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="slabLabel">GST rate slab</span>
+        <div class="slab-grid" role="group">
+          <button type="button" class="slab-btn" data-slab="5">
+            <strong>5%</strong>
+            <small data-slab-sub="5">2.5% + 2.5%</small>
+          </button>
+          <button type="button" class="slab-btn" data-slab="12">
+            <strong>12%</strong>
+            <small data-slab-sub="12">6% + 6%</small>
+          </button>
+          <button type="button" class="slab-btn" data-slab="18">
+            <strong>18%</strong>
+            <small data-slab-sub="18">9% + 9%</small>
+          </button>
+          <button type="button" class="slab-btn" data-slab="28">
+            <strong>28%</strong>
+            <small data-slab-sub="28">14% + 14%</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="amount-head">
+          <label id="amountLabel" for="amountInput" class="label">Taxable amount (INR ₹)</label>
+          <button id="clearInputBtn" type="button" class="link-btn" data-text="clearInput">Clear</button>
+        </div>
+        <div class="amount-box">
+          <span class="currency-prefix" aria-hidden="true">₹</span>
+          <input id="amountInput" type="number" inputmode="decimal" min="0" max="999999999" step="any" value="10000" dir="ltr">
+        </div>
+        <div class="preset-row" role="group" aria-label="Quick amounts">
+          <button type="button" class="preset-btn" data-preset="1000" dir="ltr">₹1,000</button>
+          <button type="button" class="preset-btn" data-preset="10000" dir="ltr">₹10,000</button>
+          <button type="button" class="preset-btn" data-preset="50000" dir="ltr">₹50,000</button>
+          <button type="button" class="preset-btn" data-preset="100000" dir="ltr">₹1,00,000</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="breakdown-head">
+        <h2 class="section-title" data-text="breakdownHeading">Invoice GST Breakdown</h2>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdBase">Taxable Value</span>
+          <strong id="bdBase" class="num" dir="ltr">₹10,000.00</strong>
+        </div>
+        <div class="bd-cell" id="cellCgst">
+          <span id="bdCgstLabel">CGST (9%)</span>
+          <strong id="bdCgst" class="num" dir="ltr">₹900.00</strong>
+        </div>
+        <div class="bd-cell" id="cellSgst">
+          <span id="bdSgstLabel">SGST / UTGST (9%)</span>
+          <strong id="bdSgst" class="num" dir="ltr">₹900.00</strong>
+        </div>
+        <div class="bd-cell" id="cellIgst">
+          <span id="bdIgstLabel">IGST (18%)</span>
+          <strong id="bdIgst" class="num" dir="ltr">—</strong>
+        </div>
+      </div>
+
+      <div class="totals-row">
+        <div class="total-item">
+          <span id="bdTotalGstLabel">Total GST (18%)</span>
+          <strong id="bdTotalGst" class="num" dir="ltr">₹1,800.00</strong>
+        </div>
+        <div class="total-item total-item-main">
+          <span data-text="bdTotal">Invoice Total</span>
+          <strong id="bdTotal" class="num accent-text" dir="ltr">₹11,800.00</strong>
+        </div>
+      </div>
+
+      <div class="words-box">
+        <span class="muted" data-text="wordsLabel">In words</span>
+        <span id="amountWords" class="words-text" dir="ltr">Eleven Thousand Eight Hundred Rupees Only</span>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy GST breakdown</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="roundHeading">Tax Rounding Basis</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-round-mode="paise" data-text="roundPaise">Exact Paise (₹0.01 precision)</button>
+        <button type="button" class="rule-btn" data-round-mode="rupee" data-text="roundRupee">Nearest ₹1 (CGST Act Sec. 170)</button>
+      </div>
+      <p data-text="roundNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Basis</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-gst-invoice&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class India-specific app: UI supports Hindi (hi) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "IN GST CGST/SGST/IGST",
+    "regionBadge": "IN Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroLabelExclusive": "Invoice Total (incl. GST)",
+    "heroLabelInclusive": "Taxable Base Value (excl. GST)",
+    "pillIntra": "Intra-state · CGST {h}% + SGST {h}%",
+    "pillInter": "Inter-state · IGST {r}%",
+    "heroSubExclusive": "Taxable: {base} · Total GST: {gst}",
+    "heroSubInclusive": "Invoice Total: {total} · Total GST: {gst}",
+    "barBase": "Base {p}%",
+    "barCgst": "CGST {p}%",
+    "barSgst": "SGST {p}%",
+    "barIgst": "IGST {p}%",
+    "supplyLabel": "Place of supply",
+    "supplyIntra": "Intra-state",
+    "supplyIntraSub": "CGST + SGST / UTGST",
+    "supplyInter": "Inter-state",
+    "supplyInterSub": "IGST (across states)",
+    "modeLabel": "GST calculation mode",
+    "modeExclusive": "Exclusive (+ GST)",
+    "modeExclusiveSub": "Base → Invoice Total",
+    "modeInclusive": "Inclusive (Extract GST)",
+    "modeInclusiveSub": "Total → Taxable Base",
+    "slabLabel": "GST rate slab",
+    "slabSubIntra": "{h}% + {h}%",
+    "slabSubInter": "{r}% IGST",
+    "amountLabelExclusive": "Taxable amount (INR ₹)",
+    "amountLabelInclusive": "Total invoice amount (INR ₹)",
+    "clearInput": "Clear",
+    "breakdownHeading": "Invoice GST Breakdown",
+    "bdBase": "Taxable Value",
+    "bdCgst": "CGST ({h}%)",
+    "bdSgst": "SGST / UTGST ({h}%)",
+    "bdIgst": "IGST ({r}%)",
+    "bdTotalGst": "Total GST ({r}%)",
+    "bdTotal": "Invoice Total",
+    "notApplicable": "—",
+    "wordsLabel": "In words",
+    "copySummary": "Copy GST breakdown",
+    "reset": "Reset",
+    "copied": "GST breakdown copied.",
+    "copyFallback": "Copy failed. Please select text on screen.",
+    "resetDone": "Reset to default invoice.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimation only (India GST slabs FY 2025–2026). Not official tax, financial, or legal advice.",
+    "roundHeading": "Tax Rounding Basis",
+    "roundPaise": "Exact Paise (₹0.01 precision)",
+    "roundRupee": "Nearest ₹1 (CGST Act Sec. 170)",
+    "roundNote": "Standard GST invoices record CGST/SGST/IGST to 2 decimal places (paise). Section 170 of the CGST Act rounds final tax payable to the nearest rupee.",
+    "regionHeading": "Applicable Region & Official Basis",
+    "regionNotice": "Built strictly for Indian GST invoicing (IN) under the CGST Act, 2017 & IGST Act, 2017 using FY 2025–2026 GST Council slabs (5%, 12%, 18%, 28%). Intra-state supplies split equally into CGST + SGST (or UTGST in Union Territories without legislature); inter-state supplies charge IGST. Does not include Compensation Cess on luxury/sin items. For local estimation only — confirm HSN/SAC rates and filing with a Chartered Accountant or the GST portal.",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryHeader": "India GST Breakdown ({supply} · {mode} · {slab}%)",
+    "summaryBase": "Taxable Value: {base}",
+    "summaryIntra": "CGST ({h}%): {cgst}\nSGST/UTGST ({h}%): {sgst}",
+    "summaryInter": "IGST ({r}%): {igst}",
+    "summaryTotal": "Total GST: {gst}\nInvoice Total: {total}\n({words})"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "भारत GST बिल विभाजन",
+    "regionBadge": "केवल भारत (IN)",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता व नियम",
+    "close": "बंद करें",
+    "heroLabelExclusive": "कुल चालान राशि (GST सहित)",
+    "heroLabelInclusive": "कर योग्य मूल मूल्य (GST रहित)",
+    "pillIntra": "राज्य के भीतर · CGST {h}% + SGST {h}%",
+    "pillInter": "अंतर-राज्यीय · IGST {r}%",
+    "heroSubExclusive": "कर योग्य: {base} · कुल GST: {gst}",
+    "heroSubInclusive": "कुल बिल: {total} · कुल GST: {gst}",
+    "barBase": "मूल {p}%",
+    "barCgst": "CGST {p}%",
+    "barSgst": "SGST {p}%",
+    "barIgst": "IGST {p}%",
+    "supplyLabel": "आपूर्ति का स्थान",
+    "supplyIntra": "राज्य के भीतर",
+    "supplyIntraSub": "CGST + SGST / UTGST",
+    "supplyInter": "अंतर-राज्यीय",
+    "supplyInterSub": "IGST (अन्य राज्य)",
+    "modeLabel": "GST गणना मोड",
+    "modeExclusive": "अतिरिक्त (+ GST)",
+    "modeExclusiveSub": "मूल → कुल बिल",
+    "modeInclusive": "शामिल (GST निकालें)",
+    "modeInclusiveSub": "कुल बिल → मूल मूल्य",
+    "slabLabel": "GST दर स्लैब",
+    "slabSubIntra": "{h}% + {h}%",
+    "slabSubInter": "{r}% IGST",
+    "amountLabelExclusive": "कर योग्य राशि (INR ₹)",
+    "amountLabelInclusive": "कुल चालान राशि (INR ₹)",
+    "clearInput": "साफ़ करें",
+    "breakdownHeading": "चालान GST विवरण",
+    "bdBase": "कर योग्य मूल्य",
+    "bdCgst": "CGST ({h}%)",
+    "bdSgst": "SGST / UTGST ({h}%)",
+    "bdIgst": "IGST ({r}%)",
+    "bdTotalGst": "कुल GST ({r}%)",
+    "bdTotal": "कुल चालान राशि",
+    "notApplicable": "—",
+    "wordsLabel": "शब्दों में",
+    "copySummary": "GST विवरण कॉपी करें",
+    "reset": "रीसेट",
+    "copied": "GST विवरण कॉपी हो गया।",
+    "copyFallback": "कॉपी नहीं हो सका। कृपया स्क्रीन से चुनकर कॉपी करें।",
+    "resetDone": "डिफ़ॉल्ट बिल पर रीसेट किया गया।",
+    "undo": "पूर्ववत करें",
+    "disclaimerShort": "केवल स्थानीय अनुमान के लिए (भारत GST स्लैब FY 2025–2026)। यह आधिकारिक कर, वित्तीय या कानूनी सलाह नहीं है।",
+    "roundHeading": "कर राउंडिंग आधार",
+    "roundPaise": "सटीक पैसे (₹0.01 तक)",
+    "roundRupee": "निकटतम ₹1 (CGST अधिनियम धारा 170)",
+    "roundNote": "सामान्य GST चालान में CGST/SGST/IGST दो दशमलव स्थान (पैसे) तक लिखे जाते हैं। CGST अधिनियम की धारा 170 के तहत देय कर निकटतम रुपये में पूर्णांकित होता है।",
+    "regionHeading": "लागू क्षेत्र व आधिकारिक आधार",
+    "regionNotice": "यह टूल विशेष रूप से भारत (IN) के CGST अधिनियम, 2017 और IGST अधिनियम, 2017 तथा FY 2025–2026 के GST काउंसिल स्लैब (5%, 12%, 18%, 28%) के लिए है। राज्य के भीतर आपूर्ति पर CGST + SGST (या केंद्र शासित प्रदेश में UTGST) बराबर विभाजित होता है; अंतर-राज्यीय आपूर्ति पर IGST लगता है। इसमें लक्ज़री वस्तुओं पर सेस (Cess) शामिल नहीं है। केवल स्थानीय अनुमान हेतु — सटीक HSN/SAC दरों और रिटर्न के लिए CA या GST पोर्टल से पुष्टि करें।",
+    "share": "शेयर करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "summaryHeader": "भारत GST विवरण ({supply} · {mode} · {slab}%)",
+    "summaryBase": "कर योग्य मूल्य: {base}",
+    "summaryIntra": "CGST ({h}%): {cgst}\nSGST/UTGST ({h}%): {sgst}",
+    "summaryInter": "IGST ({r}%): {igst}",
+    "summaryTotal": "कुल GST: {gst}\nकुल चालान राशि: {total}\n({words})"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const GST_SLABS = Object.freeze([5, 12, 18, 28]);
+const MAX_AMOUNT = 999999999;
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  amount: 10000,
+  slab: 18,
+  taxMode: 'exclusive',
+  supplyType: 'intra',
+  roundRupee: false
+});
+
+function round2(value) {
+  return Math.round((Number(value) + 1e-9) * 100) / 100;
+}
+
+function roundNearestRupee(value) {
+  return Math.round(Number(value) + 1e-9);
+}
+
+function normalizeConfig(raw = {}) {
+  const input = raw && typeof raw === 'object' ? raw : {};
+  let amount = Number(input.amount);
+  if (!Number.isFinite(amount) || amount < 0) amount = DEFAULT_STATE.amount;
+  amount = Math.min(MAX_AMOUNT, round2(amount));
+
+  const rawSlab = Number(input.slab);
+  const slab = GST_SLABS.includes(rawSlab) ? rawSlab : DEFAULT_STATE.slab;
+
+  const taxMode = input.taxMode === 'inclusive' ? 'inclusive' : 'exclusive';
+  const supplyType = input.supplyType === 'inter' ? 'inter' : 'intra';
+  const roundRupee = Boolean(input.roundRupee);
+
+  return {
+    schemaVersion: 1,
+    amount,
+    slab,
+    taxMode,
+    supplyType,
+    roundRupee
+  };
+}
+
+function calculateGst(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const { amount, slab, taxMode, supplyType, roundRupee } = config;
+
+  let taxable = 0;
+  let total = 0;
+  let totalGst = 0;
+  let cgst = 0;
+  let sgst = 0;
+  let igst = 0;
+
+  if (taxMode === 'exclusive') {
+    taxable = amount;
+    if (roundRupee) {
+      if (supplyType === 'intra') {
+        cgst = roundNearestRupee((taxable * slab) / 200);
+        sgst = cgst;
+        totalGst = round2(cgst + sgst);
+      } else {
+        igst = roundNearestRupee((taxable * slab) / 100);
+        totalGst = igst;
+      }
+      total = round2(taxable + totalGst);
+    } else {
+      totalGst = round2((taxable * slab) / 100);
+      if (supplyType === 'intra') {
+        cgst = round2(totalGst / 2);
+        sgst = round2(totalGst - cgst);
+      } else {
+        igst = totalGst;
+      }
+      total = round2(taxable + totalGst);
+    }
+  } else {
+    total = amount;
+    const divisor = 1 + slab / 100;
+    if (roundRupee) {
+      taxable = roundNearestRupee(total / divisor);
+      totalGst = round2(total - taxable);
+      if (totalGst < 0) {
+        taxable = total;
+        totalGst = 0;
+      }
+      if (supplyType === 'intra') {
+        cgst = roundNearestRupee(totalGst / 2);
+        sgst = round2(totalGst - cgst);
+      } else {
+        igst = totalGst;
+      }
+    } else {
+      taxable = round2(total / divisor);
+      totalGst = round2(total - taxable);
+      if (supplyType === 'intra') {
+        cgst = round2(totalGst / 2);
+        sgst = round2(totalGst - cgst);
+      } else {
+        igst = totalGst;
+      }
+    }
+  }
+
+  const cgstRate = supplyType === 'intra' ? slab / 2 : 0;
+  const sgstRate = supplyType === 'intra' ? slab / 2 : 0;
+  const igstRate = supplyType === 'inter' ? slab : 0;
+  const basePct = total > 0 ? (taxable / total) * 100 : 100;
+  const gstPct = total > 0 ? (totalGst / total) * 100 : 0;
+
+  return {
+    config,
+    taxable,
+    cgst,
+    sgst,
+    igst,
+    totalGst,
+    total,
+    cgstRate,
+    sgstRate,
+    igstRate,
+    basePct,
+    gstPct
+  };
+}
+
+const ONES = [
+  '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+  'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+  'Seventeen', 'Eighteen', 'Nineteen'
+];
+const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+function twoDigitsToWords(n) {
+  if (n < 20) return ONES[n];
+  const t = Math.floor(n / 10);
+  const o = n % 10;
+  return o ? `${TENS[t]}-${ONES[o]}` : TENS[t];
+}
+
+function intToIndianWords(num) {
+  const n = Math.floor(Math.max(0, Number(num) || 0));
+  if (n === 0) return 'Zero';
+
+  const parts = [];
+  const crore = Math.floor(n / 10000000);
+  if (crore > 0) parts.push(`${intToIndianWords(crore)} Crore`);
+
+  const lakh = Math.floor((n % 10000000) / 100000);
+  if (lakh > 0) parts.push(`${twoDigitsToWords(lakh)} Lakh`);
+
+  const thousand = Math.floor((n % 100000) / 1000);
+  if (thousand > 0) parts.push(`${twoDigitsToWords(thousand)} Thousand`);
+
+  const hundred = Math.floor((n % 1000) / 100);
+  if (hundred > 0) parts.push(`${ONES[hundred]} Hundred`);
+
+  const rem = n % 100;
+  if (rem > 0) parts.push(twoDigitsToWords(rem));
+
+  return parts.join(' ');
+}
+
+function amountInWordsIN(amount) {
+  const safe = Math.max(0, round2(Number(amount) || 0));
+  const rupees = Math.floor(safe);
+  const paise = Math.round((safe - rupees) * 100);
+  const rupeeText = `${intToIndianWords(rupees)} ${rupees === 1 ? 'Rupee' : 'Rupees'}`;
+  if (paise > 0) {
+    return `${rupeeText} and ${twoDigitsToWords(paise)} Paise Only`;
+  }
+  return `${rupeeText} Only`;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    GST_SLABS,
+    MAX_AMOUNT,
+    DEFAULT_STATE,
+    round2,
+    normalizeConfig,
+    calculateGst,
+    amountInWordsIN
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'in-gst-invoice.language';
+const stateKey = 'in-gst-invoice.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+const inrFormatter = new Intl.NumberFormat('en-IN', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
+function formatInr(amount) {
+  return '₹' + inrFormatter.format(Number(amount) || 0);
+}
+
+function formatRate(rate) {
+  return Number.isInteger(rate) ? String(rate) : String(rate);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'in-gst-invoice', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const code = currentLang();
+    const t = messages[code];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function renderLegend(res, t) {
+  const legend = el('barLegend');
+  if (!legend) return;
+  const items = [
+    { cls: 'dot-base', text: t.barBase.replace('{p}', res.basePct.toFixed(1)) }
+  ];
+  if (res.config.supplyType === 'intra') {
+    const halfPct = (res.gstPct / 2).toFixed(1);
+    items.push({ cls: 'dot-cgst', text: t.barCgst.replace('{p}', halfPct) });
+    items.push({ cls: 'dot-sgst', text: t.barSgst.replace('{p}', halfPct) });
+  } else {
+    items.push({ cls: 'dot-igst', text: t.barIgst.replace('{p}', res.gstPct.toFixed(1)) });
+  }
+  legend.replaceChildren(...items.map(item => {
+    const span = document.createElement('span');
+    span.className = 'bar-leg-item';
+    const dot = document.createElement('i');
+    dot.className = 'bar-dot ' + item.cls;
+    const txt = document.createElement('span');
+    txt.textContent = item.text;
+    span.append(dot, txt);
+    return span;
+  }));
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateGst(state);
+  state = res.config;
+
+  const isExcl = state.taxMode === 'exclusive';
+  const isIntra = state.supplyType === 'intra';
+  const halfRate = formatRate(state.slab / 2);
+  const fullRate = formatRate(state.slab);
+
+  // Hero card
+  el('heroLabel').textContent = isExcl ? t.heroLabelExclusive : t.heroLabelInclusive;
+  const pill = el('statusPill');
+  pill.dataset.supply = state.supplyType;
+  pill.textContent = isIntra
+    ? t.pillIntra.replaceAll('{h}', halfRate)
+    : t.pillInter.replace('{r}', fullRate);
+
+  el('heroAmount').textContent = formatInr(isExcl ? res.total : res.taxable);
+  el('heroSub').textContent = isExcl
+    ? t.heroSubExclusive.replace('{base}', formatInr(res.taxable)).replace('{gst}', formatInr(res.totalGst))
+    : t.heroSubInclusive.replace('{total}', formatInr(res.total)).replace('{gst}', formatInr(res.totalGst));
+
+  // Proportion bar
+  el('segBase').style.width = res.basePct.toFixed(2) + '%';
+  if (isIntra) {
+    const half = (res.gstPct / 2).toFixed(2) + '%';
+    el('segCgst').style.width = half;
+    el('segSgst').style.width = half;
+    el('segIgst').style.width = '0%';
+  } else {
+    el('segCgst').style.width = '0%';
+    el('segSgst').style.width = '0%';
+    el('segIgst').style.width = res.gstPct.toFixed(2) + '%';
+  }
+  renderLegend(res, t);
+
+  // Segmented active states
+  for (const btn of document.querySelectorAll('[data-supply]')) {
+    if (!btn.classList.contains('mode-btn')) continue;
+    btn.setAttribute('aria-pressed', String(btn.dataset.supply === state.supplyType));
+  }
+  for (const btn of document.querySelectorAll('[data-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.taxMode));
+  }
+  for (const btn of document.querySelectorAll('[data-slab]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.slab) === state.slab));
+  }
+  for (const sub of document.querySelectorAll('[data-slab-sub]')) {
+    const r = Number(sub.dataset.slabSub);
+    sub.textContent = isIntra
+      ? t.slabSubIntra.replaceAll('{h}', formatRate(r / 2))
+      : t.slabSubInter.replace('{r}', formatRate(r));
+  }
+  for (const btn of document.querySelectorAll('[data-round-mode]')) {
+    const wantRupee = btn.dataset.roundMode === 'rupee';
+    btn.setAttribute('aria-pressed', String(wantRupee === state.roundRupee));
+  }
+
+  // Amount label & input sync
+  el('amountLabel').textContent = isExcl ? t.amountLabelExclusive : t.amountLabelInclusive;
+  const input = el('amountInput');
+  if (document.activeElement !== input) {
+    input.value = state.amount === 0 ? '' : String(state.amount);
+  }
+
+  // Breakdown cells
+  el('bdBase').textContent = formatInr(res.taxable);
+  el('bdCgstLabel').textContent = t.bdCgst.replace('{h}', halfRate);
+  el('bdSgstLabel').textContent = t.bdSgst.replace('{h}', halfRate);
+  el('bdIgstLabel').textContent = t.bdIgst.replace('{r}', fullRate);
+  el('bdTotalGstLabel').textContent = t.bdTotalGst.replace('{r}', fullRate);
+
+  el('bdCgst').textContent = isIntra ? formatInr(res.cgst) : t.notApplicable;
+  el('bdSgst').textContent = isIntra ? formatInr(res.sgst) : t.notApplicable;
+  el('bdIgst').textContent = isIntra ? t.notApplicable : formatInr(res.igst);
+
+  el('cellCgst').classList.toggle('is-dimmed', !isIntra);
+  el('cellSgst').classList.toggle('is-dimmed', !isIntra);
+  el('cellIgst').classList.toggle('is-dimmed', isIntra);
+
+  el('bdTotalGst').textContent = formatInr(res.totalGst);
+  el('bdTotal').textContent = formatInr(res.total);
+  el('amountWords').textContent = amountInWordsIN(res.total);
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('.mode-btn[data-supply]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, supplyType: btn.dataset.supply });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('.mode-btn[data-mode]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, taxMode: btn.dataset.mode });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('.slab-btn[data-slab]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, slab: Number(btn.dataset.slab) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, amount: Number(btn.dataset.preset) });
+    el('amountInput').value = String(state.amount);
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-round-mode]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, roundRupee: btn.dataset.roundMode === 'rupee' });
+    saveState();
+    render();
+  };
+}
+
+const amountInput = el('amountInput');
+amountInput.oninput = () => {
+  const raw = amountInput.value.trim();
+  const num = raw === '' ? 0 : Number(raw);
+  if (Number.isFinite(num) && num >= 0) {
+    state = normalizeConfig({ ...state, amount: num });
+    saveState();
+    render();
+  }
+};
+amountInput.onblur = () => {
+  amountInput.value = state.amount === 0 ? '0' : String(state.amount);
+};
+
+el('clearInputBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig({ ...state, amount: 0 });
+  amountInput.value = '';
+  saveState();
+  render();
+  amountInput.focus();
+};
+
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateGst(state);
+  const isIntra = state.supplyType === 'intra';
+  const half = formatRate(state.slab / 2);
+  const full = formatRate(state.slab);
+  const lines = [
+    t.summaryHeader
+      .replace('{supply}', isIntra ? t.supplyIntra : t.supplyInter)
+      .replace('{mode}', state.taxMode === 'exclusive' ? t.modeExclusive : t.modeInclusive)
+      .replace('{slab}', full),
+    t.summaryBase.replace('{base}', formatInr(res.taxable)),
+    isIntra
+      ? t.summaryIntra.replaceAll('{h}', half).replace('{cgst}', formatInr(res.cgst)).replace('{sgst}', formatInr(res.sgst))
+      : t.summaryInter.replace('{r}', full).replace('{igst}', formatInr(res.igst)),
+    t.summaryTotal
+      .replace('{gst}', formatInr(res.totalGst))
+      .replace('{total}', formatInr(res.total))
+      .replace('{words}', amountInWordsIN(res.total))
+  ];
+  const text = lines.join('\n');
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+      return;
+    }
+  } catch {}
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.copied : t.copyFallback);
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  el('amountInput').value = String(state.amount);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  el('amountInput').value = String(state.amount);
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
