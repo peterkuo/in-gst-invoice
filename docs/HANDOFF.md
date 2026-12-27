@@ -5,7 +5,7 @@
 - **Slug / Repo**：`in-gst-invoice` / `peterkuo/in-gst-invoice`（待建倉）
 - **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`data-region="IN"`**（India）
 - **語系政策**：依 `webapp-kit/languages.md` Beta 期規範，產品內文 UI 提供印度官方語系 `hi`（印地文）與 `en`（英文），其餘瀏覽器首選語系自動回退 `en`；`tools/directory-names.json` 已填齊全部 18 語系簡短在地名稱並註明適用印度。
-- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首純文字低調顯示 `v001 · Beta by TaiOne`）
+- **目前版本**：`v002 · Beta`（`version.js` 為 `v002`，頁首純文字低調顯示 `v002 · Beta by TaiOne`）
 
 ## 預覽編號、離線單檔與雙導流按鈕
 - 已執行 `node tools/icons.mjs` 產生收據分割圖示（`icons/app-180.png`、`192.png`、`512.png`）。
@@ -56,3 +56,8 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs in-gst-invoice
 - **正式網址**：https://peterkuo.github.io/in-gst-invoice/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs in-gst-invoice --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 3 底線修繕紀錄（v002）
+- 補齊全域 `[hidden] { display: none !important }`（R105/R143）與 `#toast:not(:popover-open):not(.show) { display: none }`（R098/R154）。
+- `app.js` 改用 `.replaceAll('{h}', halfRate)`（R128/R149）。
+- 升版 `v002`、重建 `offline.html` 並封存 `history/v001.html`；`verify.mjs` 19/19 PASS、`stability-lint` 0 error（5 warn）、`stability-smoke` 8/8 PASS。

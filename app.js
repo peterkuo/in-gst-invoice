@@ -261,8 +261,8 @@ function render() {
 
   // Breakdown cells
   el('bdBase').textContent = formatInr(res.taxable);
-  el('bdCgstLabel').textContent = t.bdCgst.replace('{h}', halfRate);
-  el('bdSgstLabel').textContent = t.bdSgst.replace('{h}', halfRate);
+  el('bdCgstLabel').textContent = t.bdCgst.replaceAll('{h}', halfRate);
+  el('bdSgstLabel').textContent = t.bdSgst.replaceAll('{h}', halfRate);
   el('bdIgstLabel').textContent = t.bdIgst.replace('{r}', fullRate);
   el('bdTotalGstLabel').textContent = t.bdTotalGst.replace('{r}', fullRate);
 
