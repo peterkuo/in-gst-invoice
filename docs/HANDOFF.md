@@ -48,3 +48,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs in-gst-invoice
 - 尚未包含特定品項之 Compensation Cess 或 HSN/SAC 代碼查詢。
 - 下一步：由「GH 發布員」依排程建倉、推送 `main`、啟用 GitHub Pages、驗收正式站並投遞 `directory-queue`（帶 `data-region="IN"` 與 `Beta` 標籤）。
 - 未來轉正（移除 `Beta` 標記）前須補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T02:12:04.189Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/in-gst-invoice（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/in-gst-invoice/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs in-gst-invoice --sync --queue` 投遞至 `webApps` 待合批收錄。
