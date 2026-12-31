@@ -1,187 +1,151 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.inGstInvoiceCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-const GST_SLABS = Object.freeze([5, 12, 18, 28]);
-const MAX_AMOUNT = 999999999;
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-const DEFAULT_STATE = Object.freeze({
-  schemaVersion: 1,
-  amount: 10000,
-  slab: 18,
-  taxMode: 'exclusive',
-  supplyType: 'intra',
-  roundRupee: false
+  if (!CK || !DESC) {
+    throw new Error('in-gst-invoice: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
+
+  const engine = CK.createCalculatorEngine(DESC);
+
+  const LAW_META = Object.freeze({
+    ruleSetId: "in-gst-invoice-2026",
+    region: "IN",
+    taxYear: 2026,
+    effectiveFrom: "2026-01-01",
+    effectiveTo: "2026-12-31",
+    reviewDue: "2027-01-15",
+    authority: "Central Board of Indirect Taxes & Customs (CBIC) & GST Council — CGST Act 2017 & IGST Act 2017 (0%, 5%, 12%, 18%, 28% Slabs; 50/50 CGST+SGST Intra-State Split vs 100% IGST Inter-State; Sec. 170 Rounding)",
+    officialUrl: "https://www.cbic.gov.in/",
+    currency: "INR",
+    timeZone: "Asia/Kolkata"
+  });
+
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'in-gst-invoice-state-v2',
+    mirrorV2: 'in-gst-invoice-mirror-v2',
+    optIn: 'in-gst-invoice-optin-v2',
+    optInGen: 'in-gst-invoice-optingen-v2',
+    lang: 'in-gst-invoice-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "amountInr": "10000.00",
+  "gstRatePct": "18",
+  "supplyType": "intra_state",
+  "mode": "exclusive"
 });
 
-function round2(value) {
-  return Math.round((Number(value) + 1e-9) * 100) / 100;
-}
+  const PRESETS = Object.freeze({
+  "intra18": {
+    "amountInr": "10000.00",
+    "gstRatePct": "18",
+    "supplyType": "intra_state",
+    "mode": "exclusive"
+  },
+  "inter18Incl": {
+    "amountInr": "11800.00",
+    "gstRatePct": "18",
+    "supplyType": "inter_state",
+    "mode": "inclusive"
+  },
+  "intra5": {
+    "amountInr": "20000.00",
+    "gstRatePct": "5",
+    "supplyType": "intra_state",
+    "mode": "exclusive"
+  },
+  "exempt0": {
+    "amountInr": "50000.00",
+    "gstRatePct": "0",
+    "supplyType": "intra_state",
+    "mode": "exclusive"
+  }
+});
 
-function roundNearestRupee(value) {
-  return Math.round(Number(value) + 1e-9);
-}
+  const DEFAULT_EVAL_DATE = '2026-06-01';
 
-function normalizeConfig(raw = {}) {
-  const input = raw && typeof raw === 'object' ? raw : {};
-  let amount = Number(input.amount);
-  if (!Number.isFinite(amount) || amount < 0) amount = DEFAULT_STATE.amount;
-  amount = Math.min(MAX_AMOUNT, round2(amount));
-
-  const rawSlab = Number(input.slab);
-  const slab = GST_SLABS.includes(rawSlab) ? rawSlab : DEFAULT_STATE.slab;
-
-  const taxMode = input.taxMode === 'inclusive' ? 'inclusive' : 'exclusive';
-  const supplyType = input.supplyType === 'inter' ? 'inter' : 'intra';
-  const roundRupee = Boolean(input.roundRupee);
-
-  return {
-    schemaVersion: 1,
-    amount,
-    slab,
-    taxMode,
-    supplyType,
-    roundRupee
-  };
-}
-
-function calculateGst(rawConfig = {}) {
-  const config = normalizeConfig(rawConfig);
-  const { amount, slab, taxMode, supplyType, roundRupee } = config;
-
-  let taxable = 0;
-  let total = 0;
-  let totalGst = 0;
-  let cgst = 0;
-  let sgst = 0;
-  let igst = 0;
-
-  if (taxMode === 'exclusive') {
-    taxable = amount;
-    if (roundRupee) {
-      if (supplyType === 'intra') {
-        cgst = roundNearestRupee((taxable * slab) / 200);
-        sgst = cgst;
-        totalGst = round2(cgst + sgst);
-      } else {
-        igst = roundNearestRupee((taxable * slab) / 100);
-        totalGst = igst;
-      }
-      total = round2(taxable + totalGst);
-    } else {
-      totalGst = round2((taxable * slab) / 100);
-      if (supplyType === 'intra') {
-        cgst = round2(totalGst / 2);
-        sgst = round2(totalGst - cgst);
-      } else {
-        igst = totalGst;
-      }
-      total = round2(taxable + totalGst);
-    }
-  } else {
-    total = amount;
-    const divisor = 1 + slab / 100;
-    if (roundRupee) {
-      taxable = roundNearestRupee(total / divisor);
-      totalGst = round2(total - taxable);
-      if (totalGst < 0) {
-        taxable = total;
-        totalGst = 0;
-      }
-      if (supplyType === 'intra') {
-        cgst = roundNearestRupee(totalGst / 2);
-        sgst = round2(totalGst - cgst);
-      } else {
-        igst = totalGst;
-      }
-    } else {
-      taxable = round2(total / divisor);
-      totalGst = round2(total - taxable);
-      if (supplyType === 'intra') {
-        cgst = round2(totalGst / 2);
-        sgst = round2(totalGst - cgst);
-      } else {
-        igst = totalGst;
-      }
-    }
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
   }
 
-  const cgstRate = supplyType === 'intra' ? slab / 2 : 0;
-  const sgstRate = supplyType === 'intra' ? slab / 2 : 0;
-  const igstRate = supplyType === 'inter' ? slab : 0;
-  const basePct = total > 0 ? (taxable / total) * 100 : 100;
-  const gstPct = total > 0 ? (totalGst / total) * 100 : 0;
-
-  return {
-    config,
-    taxable,
-    cgst,
-    sgst,
-    igst,
-    totalGst,
-    total,
-    cgstRate,
-    sgstRate,
-    igstRate,
-    basePct,
-    gstPct
-  };
-}
-
-const ONES = [
-  '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
-  'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
-  'Seventeen', 'Eighteen', 'Nineteen'
-];
-const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-
-function twoDigitsToWords(n) {
-  if (n < 20) return ONES[n];
-  const t = Math.floor(n / 10);
-  const o = n % 10;
-  return o ? `${TENS[t]}-${ONES[o]}` : TENS[t];
-}
-
-function intToIndianWords(num) {
-  const n = Math.floor(Math.max(0, Number(num) || 0));
-  if (n === 0) return 'Zero';
-
-  const parts = [];
-  const crore = Math.floor(n / 10000000);
-  if (crore > 0) parts.push(`${intToIndianWords(crore)} Crore`);
-
-  const lakh = Math.floor((n % 10000000) / 100000);
-  if (lakh > 0) parts.push(`${twoDigitsToWords(lakh)} Lakh`);
-
-  const thousand = Math.floor((n % 100000) / 1000);
-  if (thousand > 0) parts.push(`${twoDigitsToWords(thousand)} Thousand`);
-
-  const hundred = Math.floor((n % 1000) / 100);
-  if (hundred > 0) parts.push(`${ONES[hundred]} Hundred`);
-
-  const rem = n % 100;
-  if (rem > 0) parts.push(twoDigitsToWords(rem));
-
-  return parts.join(' ');
-}
-
-function amountInWordsIN(amount) {
-  const safe = Math.max(0, round2(Number(amount) || 0));
-  const rupees = Math.floor(safe);
-  const paise = Math.round((safe - rupees) * 100);
-  const rupeeText = `${intToIndianWords(rupees)} ${rupees === 1 ? 'Rupee' : 'Rupees'}`;
-  if (paise > 0) {
-    return `${rupeeText} and ${twoDigitsToWords(paise)} Paise Only`;
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
+    }
+    return v;
   }
-  return `${rupeeText} Only`;
-}
 
-if (typeof module !== 'undefined') {
-  module.exports = {
-    GST_SLABS,
-    MAX_AMOUNT,
-    DEFAULT_STATE,
-    round2,
-    normalizeConfig,
-    calculateGst,
-    amountInWordsIN
-  };
-}
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
+
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
+
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
+  }
+
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
+
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
+
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeInGstInvoice: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

@@ -1,0 +1,1130 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "in-gst-invoice",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "10,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "100000000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "0.01",
+          1
+        ],
+        [
+          "10000.00",
+          1000000
+        ],
+        [
+          "15000000.00",
+          1500000000
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "100.123",
+          null
+        ]
+      ],
+      "basis": "IN-INR-AMOUNT: Strict non-negative INR parser (2 decimal places / paise, ungrouped, unsigned)"
+    },
+    "fields": {
+      "amountInrField": {
+        "field": "amountInr",
+        "outputId": "grossTotalInr",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "20000.00",
+          2360000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.01",
+            null
+          ],
+          [
+            "10,000.00",
+            null
+          ],
+          [
+            "100.123",
+            null
+          ],
+          [
+            "1000000000.01",
+            null
+          ]
+        ],
+        "basis": "Invoice taxable base or gross total in INR (0.00..1000000000.00, ungrouped, <=2dp)"
+      },
+      "gstRatePctField": {
+        "field": "gstRatePct",
+        "outputId": "totalGstInr",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "0",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "10",
+            null
+          ],
+          [
+            "15",
+            null
+          ],
+          [
+            "30",
+            null
+          ]
+        ],
+        "basis": "Statutory India GST slab enum: 0, 5, 12, 18, 28"
+      },
+      "supplyTypeField": {
+        "field": "supplyType",
+        "outputId": "igstInr",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "inter_state",
+          180000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "intra",
+            null
+          ],
+          [
+            "export",
+            null
+          ]
+        ],
+        "basis": "Supply type enum: intra_state (50/50 CGST+SGST) vs inter_state (100% IGST)"
+      },
+      "modeField": {
+        "field": "mode",
+        "outputId": "taxableValueInr",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "inclusive",
+          847458
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "add",
+            null
+          ],
+          [
+            "extract",
+            null
+          ]
+        ],
+        "basis": "Calculation mode enum: exclusive (add GST) vs inclusive (extract GST)"
+      }
+    },
+    "boundaries": {
+      "zeroAmountBoundary": {
+        "field": "amountInr",
+        "outputId": "totalGstInr",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "0.00",
+          0
+        ],
+        "at": [
+          "0.02",
+          0
+        ],
+        "after": [
+          "0.03",
+          1
+        ],
+        "basis": "HALF_UP at 18% exclusive: ₹0.02*18%=0.0036->₹0.00; ₹0.03*18%=0.0054->₹0.01"
+      },
+      "oddPaisaCgstSgstSplit": {
+        "field": "amountInr",
+        "outputId": "cgstInr",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "0.02",
+          0
+        ],
+        "at": [
+          "0.03",
+          1
+        ],
+        "after": [
+          "0.09",
+          1
+        ],
+        "basis": "1-paisa total GST splits to CGST ₹0.01 + SGST ₹0.00 (HALF_UP); 2-paisa splits 1+1"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "10000.00",
+        "gstRatePct": "18",
+        "supplyType": "intra_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1000000,
+        "totalGstInr": 180000,
+        "grossTotalInr": 1180000,
+        "cgstInr": 90000,
+        "sgstInr": 90000,
+        "igstInr": 0,
+        "cgstRateBps": 900,
+        "sgstRateBps": 900,
+        "igstRateBps": 0,
+        "sec170RoundedTaxInr": 180000,
+        "gstShareOfGrossBps": 1525
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: Intra-state 18% exclusive on ₹10,000 -> CGST ₹900, SGST ₹900, gross ₹11,800 — 10000 * 18% = 1800; 900+900; 1800/11800=15.254% -> 1525 bps"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "10000.00",
+        "gstRatePct": "18",
+        "supplyType": "inter_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1000000,
+        "totalGstInr": 180000,
+        "grossTotalInr": 1180000,
+        "cgstInr": 0,
+        "sgstInr": 0,
+        "igstInr": 180000,
+        "cgstRateBps": 0,
+        "sgstRateBps": 0,
+        "igstRateBps": 1800,
+        "sec170RoundedTaxInr": 180000
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: Inter-state 18% exclusive on ₹10,000 -> IGST ₹1,800, gross ₹11,800 — 10000 * 18% = 1800 IGST"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "11800.00",
+        "gstRatePct": "18",
+        "supplyType": "inter_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1000000,
+        "totalGstInr": 180000,
+        "grossTotalInr": 1180000,
+        "cgstInr": 0,
+        "sgstInr": 0,
+        "igstInr": 180000
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: Inclusive extraction ₹11,800 @ 18% inter-state -> taxable ₹10,000, IGST ₹1,800 — 11800 / 1.18 = 10000; GST = 1800"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "20000.00",
+        "gstRatePct": "5",
+        "supplyType": "intra_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 2000000,
+        "totalGstInr": 100000,
+        "grossTotalInr": 2100000,
+        "cgstInr": 50000,
+        "sgstInr": 50000,
+        "igstInr": 0,
+        "cgstRateBps": 250,
+        "sgstRateBps": 250,
+        "igstRateBps": 0
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: Intra-state 5% exclusive on ₹20,000 -> CGST ₹500, SGST ₹500, gross ₹21,000 — 20000 * 5% = 1000 -> 500+500"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "50000.00",
+        "gstRatePct": "0",
+        "supplyType": "intra_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 5000000,
+        "totalGstInr": 0,
+        "grossTotalInr": 5000000,
+        "cgstInr": 0,
+        "sgstInr": 0,
+        "igstInr": 0,
+        "cgstRateBps": 0,
+        "sgstRateBps": 0,
+        "igstRateBps": 0,
+        "sec170RoundedTaxInr": 0,
+        "gstShareOfGrossBps": 0
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Zero-rated/exempt 0% exclusive on ₹50,000 -> GST ₹0, gross ₹50,000 — 50000 * 0% = 0 GST; gross = 50000"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "50000.00",
+        "gstRatePct": "0",
+        "supplyType": "inter_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 5000000,
+        "totalGstInr": 0,
+        "grossTotalInr": 5000000,
+        "cgstInr": 0,
+        "sgstInr": 0,
+        "igstInr": 0
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "0% Nil/Exempt inter-state exclusive on ₹50,000 -> IGST ₹0, gross ₹50,000 — 0% inter-state -> 0 IGST"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "50000.00",
+        "gstRatePct": "0",
+        "supplyType": "intra_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 5000000,
+        "totalGstInr": 0,
+        "grossTotalInr": 5000000,
+        "cgstInr": 0,
+        "sgstInr": 0,
+        "igstInr": 0
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "0% Nil/Exempt intra-state inclusive on ₹50,000 -> taxable ₹50,000, GST ₹0 — 50000 / 1.00 = 50000; GST = 0"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "12345.67",
+        "gstRatePct": "0",
+        "supplyType": "inter_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1234567,
+        "totalGstInr": 0,
+        "grossTotalInr": 1234567,
+        "igstInr": 0
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "0% Nil/Exempt inter-state inclusive on ₹12,345.67 -> taxable ₹12,345.67, GST ₹0 — 0% preserves exact paise"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "20000.00",
+        "gstRatePct": "5",
+        "supplyType": "inter_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 2000000,
+        "totalGstInr": 100000,
+        "grossTotalInr": 2100000,
+        "cgstInr": 0,
+        "sgstInr": 0,
+        "igstInr": 100000,
+        "igstRateBps": 500
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "5% inter-state exclusive on ₹20,000 -> IGST ₹1,000, gross ₹21,000 — 20000 * 5% = 1000 IGST"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "21000.00",
+        "gstRatePct": "5",
+        "supplyType": "intra_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 2000000,
+        "totalGstInr": 100000,
+        "grossTotalInr": 2100000,
+        "cgstInr": 50000,
+        "sgstInr": 50000,
+        "igstInr": 0
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "5% intra-state inclusive on ₹21,000 -> taxable ₹20,000, CGST ₹500, SGST ₹500 — 21000 / 1.05 = 20000; GST 1000 -> 500+500"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "1000.00",
+        "gstRatePct": "5",
+        "supplyType": "inter_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 95238,
+        "totalGstInr": 4762,
+        "grossTotalInr": 100000,
+        "igstInr": 4762,
+        "sec170RoundedTaxInr": 4800
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "5% inter-state inclusive on ₹1,000 -> taxable ₹952.38, IGST ₹47.62 — 100000*100/105 = 95238.095 -> 95238; GST=4762; Sec 170 -> ₹48"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "10000.00",
+        "gstRatePct": "12",
+        "supplyType": "intra_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1000000,
+        "totalGstInr": 120000,
+        "grossTotalInr": 1120000,
+        "cgstInr": 60000,
+        "sgstInr": 60000,
+        "igstInr": 0,
+        "cgstRateBps": 600,
+        "sgstRateBps": 600
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "12% intra-state exclusive on ₹10,000 -> CGST ₹600, SGST ₹600, gross ₹11,200 — 10000 * 12% = 1200 -> 600+600"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "10000.00",
+        "gstRatePct": "12",
+        "supplyType": "inter_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1000000,
+        "totalGstInr": 120000,
+        "grossTotalInr": 1120000,
+        "cgstInr": 0,
+        "sgstInr": 0,
+        "igstInr": 120000,
+        "igstRateBps": 1200
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "12% inter-state exclusive on ₹10,000 -> IGST ₹1,200, gross ₹11,200 — 10000 * 12% = 1200 IGST"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "11200.00",
+        "gstRatePct": "12",
+        "supplyType": "intra_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1000000,
+        "totalGstInr": 120000,
+        "grossTotalInr": 1120000,
+        "cgstInr": 60000,
+        "sgstInr": 60000
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "12% intra-state inclusive on ₹11,200 -> taxable ₹10,000, CGST ₹600, SGST ₹600 — 11200 / 1.12 = 10000"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "1000.00",
+        "gstRatePct": "12",
+        "supplyType": "intra_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 89286,
+        "totalGstInr": 10714,
+        "grossTotalInr": 100000,
+        "cgstInr": 5357,
+        "sgstInr": 5357,
+        "sec170RoundedTaxInr": 10700
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "12% intra-state inclusive on ₹1,000 -> taxable ₹892.86, GST ₹107.14 (CGST ₹53.57, SGST ₹53.57) — 100000*100/112 = 89285.714 -> 89286; GST = 10714 -> 5357+5357"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "11800.00",
+        "gstRatePct": "18",
+        "supplyType": "intra_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1000000,
+        "totalGstInr": 180000,
+        "grossTotalInr": 1180000,
+        "cgstInr": 90000,
+        "sgstInr": 90000,
+        "igstInr": 0
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "18% intra-state inclusive on ₹11,800 -> taxable ₹10,000, CGST ₹900, SGST ₹900 — 11800 / 1.18 = 10000; 900+900"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "100.00",
+        "gstRatePct": "18",
+        "supplyType": "intra_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 8475,
+        "totalGstInr": 1525,
+        "grossTotalInr": 10000,
+        "cgstInr": 763,
+        "sgstInr": 762,
+        "igstInr": 0,
+        "sec170RoundedTaxInr": 1500
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "18% intra-state inclusive odd-paisa split on ₹100 -> taxable ₹84.75, GST ₹15.25 (CGST ₹7.63, SGST ₹7.62) — 10000*100/118 = 8474.576 -> 8475; GST = 1525; 1525/2=762.5 HALF_UP->763, rem=762; 8475+763+762=10000"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "10000.00",
+        "gstRatePct": "18",
+        "supplyType": "intra_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 847458,
+        "totalGstInr": 152542,
+        "grossTotalInr": 1000000,
+        "cgstInr": 76271,
+        "sgstInr": 76271,
+        "sec170RoundedTaxInr": 152500
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "18% intra-state inclusive on ₹10,000 -> taxable ₹8,474.58, GST ₹1,525.42 (CGST ₹762.71, SGST ₹762.71) — 1000000*100/118 = 847457.627 -> 847458; GST=152542 -> 76271+76271"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "10000.00",
+        "gstRatePct": "28",
+        "supplyType": "intra_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1000000,
+        "totalGstInr": 280000,
+        "grossTotalInr": 1280000,
+        "cgstInr": 140000,
+        "sgstInr": 140000,
+        "igstInr": 0,
+        "cgstRateBps": 1400,
+        "sgstRateBps": 1400,
+        "gstShareOfGrossBps": 2188
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "28% intra-state exclusive on ₹10,000 -> CGST ₹1,400, SGST ₹1,400, gross ₹12,800 — 10000*28%=2800; 2800/12800=21.875% HALF_UP -> 2188 bps"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "10000.00",
+        "gstRatePct": "28",
+        "supplyType": "inter_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1000000,
+        "totalGstInr": 280000,
+        "grossTotalInr": 1280000,
+        "cgstInr": 0,
+        "sgstInr": 0,
+        "igstInr": 280000,
+        "igstRateBps": 2800
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "28% inter-state exclusive on ₹10,000 -> IGST ₹2,800, gross ₹12,800 — 10000 * 28% = 2800 IGST"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "12800.00",
+        "gstRatePct": "28",
+        "supplyType": "intra_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1000000,
+        "totalGstInr": 280000,
+        "grossTotalInr": 1280000,
+        "cgstInr": 140000,
+        "sgstInr": 140000
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "28% intra-state inclusive on ₹12,800 -> taxable ₹10,000, CGST ₹1,400, SGST ₹1,400 — 12800 / 1.28 = 10000"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "1000.00",
+        "gstRatePct": "28",
+        "supplyType": "inter_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 78125,
+        "totalGstInr": 21875,
+        "grossTotalInr": 100000,
+        "igstInr": 21875,
+        "sec170RoundedTaxInr": 21900
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "28% inter-state inclusive on ₹1,000 -> taxable ₹781.25, IGST ₹218.75 — 100000*100/128 = 78125 exact; GST = 21875; Sec 170 -> ₹219"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "0.00",
+        "gstRatePct": "18",
+        "supplyType": "intra_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 0,
+        "totalGstInr": 0,
+        "grossTotalInr": 0,
+        "cgstInr": 0,
+        "sgstInr": 0,
+        "igstInr": 0,
+        "gstShareOfGrossBps": 0
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "Zero amount ₹0.00 intra-state 18% exclusive -> all zeros, no divide-by-zero — 0 amount -> 0 GST, 0 bps"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "0.00",
+        "gstRatePct": "28",
+        "supplyType": "inter_state",
+        "mode": "inclusive"
+      },
+      "expected": {
+        "taxableValueInr": 0,
+        "totalGstInr": 0,
+        "grossTotalInr": 0,
+        "cgstInr": 0,
+        "sgstInr": 0,
+        "igstInr": 0,
+        "gstShareOfGrossBps": 0
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "Zero amount ₹0.00 inter-state 28% inclusive -> all zeros — 0 inclusive -> 0"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "0.10",
+        "gstRatePct": "5",
+        "supplyType": "intra_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 10,
+        "totalGstInr": 1,
+        "grossTotalInr": 11,
+        "cgstInr": 1,
+        "sgstInr": 0
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "HALF_UP tie at 5% exclusive: ₹0.10 -> 0.10*5%=0.005 -> ₹0.01 (CGST ₹0.01, SGST ₹0.00) — 10*5/100 = 0.5 HALF_UP -> 1 paisa; 1/2=0.5 HALF_UP -> CGST 1, SGST 0"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "0.25",
+        "gstRatePct": "18",
+        "supplyType": "intra_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 25,
+        "totalGstInr": 5,
+        "grossTotalInr": 30,
+        "cgstInr": 3,
+        "sgstInr": 2
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "HALF_UP tie at 18% exclusive: ₹0.25 -> 25*18/100=4.5 -> 5 paise (CGST 3, SGST 2) — 25*18/100 = 4.5 -> 5 paise; 5/2=2.5 -> CGST 3, SGST 2"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "10.00",
+        "gstRatePct": "5",
+        "supplyType": "inter_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1000,
+        "totalGstInr": 50,
+        "grossTotalInr": 1050,
+        "igstInr": 50,
+        "sec170RoundedTaxInr": 100
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "Sec. 170 HALF_UP exact ₹0.50 tie: ₹500 @ 5% exclusive -> ₹25.00; ₹10 @ 5% -> ₹0.50 -> Sec 170 ₹1.00 — 10*5%=0.50 -> Sec 170 HALF_UP -> ₹1.00 (100 paise)"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "100000.00",
+        "gstRatePct": "18",
+        "supplyType": "intra_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 10000000,
+        "totalGstInr": 1800000,
+        "grossTotalInr": 11800000,
+        "cgstInr": 900000,
+        "sgstInr": 900000
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "₹1 Lakh (₹1,00,000) intra-state 18% exclusive -> CGST ₹9,000, SGST ₹9,000, gross ₹1,18,000 — 1,00,000 * 18% = 18,000 -> 9,000 + 9,000"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "7500000.00",
+        "gstRatePct": "12",
+        "supplyType": "inter_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 750000000,
+        "totalGstInr": 90000000,
+        "grossTotalInr": 840000000,
+        "igstInr": 90000000
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "₹75 Lakh special-state Composition threshold @ 12% inter-state exclusive -> IGST ₹9,00,000 — 75,00,000 * 12% = 9,00,000 IGST; gross 84,00,000"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "15000000.00",
+        "gstRatePct": "18",
+        "supplyType": "intra_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 1500000000,
+        "totalGstInr": 270000000,
+        "grossTotalInr": 1770000000,
+        "cgstInr": 135000000,
+        "sgstInr": 135000000
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "₹1.5 Crore general-state Composition threshold @ 18% intra-state exclusive -> CGST ₹13.5L, SGST ₹13.5L — 1,50,00,000 * 18% = 27,00,000 -> 13,50,000 + 13,50,000"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "100000000.00",
+        "gstRatePct": "28",
+        "supplyType": "inter_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 10000000000,
+        "totalGstInr": 2800000000,
+        "grossTotalInr": 12800000000,
+        "igstInr": 2800000000
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "High-value B2B invoice ₹10 Crore @ 28% inter-state exclusive -> IGST ₹2.8 Cr, gross ₹12.8 Cr — 10 Cr * 28% = 2.8 Cr IGST"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "1000000000.00",
+        "gstRatePct": "5",
+        "supplyType": "intra_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 100000000000,
+        "totalGstInr": 5000000000,
+        "grossTotalInr": 105000000000,
+        "cgstInr": 2500000000,
+        "sgstInr": 2500000000
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "Maximum input ₹100 Crore (₹1,000,000,000.00) @ 5% intra-state exclusive -> CGST ₹2.5 Cr, SGST ₹2.5 Cr — 100 Cr * 5% = 5 Cr -> 2.5 Cr + 2.5 Cr"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-01-01",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "50000.00",
+        "gstRatePct": "18",
+        "supplyType": "intra_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 5000000,
+        "totalGstInr": 900000,
+        "grossTotalInr": 5900000,
+        "cgstInr": 450000,
+        "sgstInr": 450000
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "Effective window start 2026-01-01: ₹50,000 @ 18% intra-state exclusive -> ₹59,000 — 50000 * 18% = 9000 on 2026-01-01"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "in-gst-invoice-2026",
+      "input": {
+        "amountInr": "50000.00",
+        "gstRatePct": "0",
+        "supplyType": "inter_state",
+        "mode": "exclusive"
+      },
+      "expected": {
+        "taxableValueInr": 5000000,
+        "totalGstInr": 0,
+        "grossTotalInr": 5000000,
+        "igstInr": 0
+      },
+      "sourceRefs": [
+        "https://www.cbic.gov.in/"
+      ],
+      "derivation": [
+        "Effective window end 2026-12-31: ₹50,000 @ 0% inter-state exclusive -> ₹50,000 — 50000 * 0% = 0 on 2026-12-31"
+      ]
+    }
+  ]
+}

@@ -1,248 +1,219 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="IN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="India GST Invoice Calculator (IN) — split 5%, 12%, 18%, 28% inclusive or exclusive GST into Intra-state CGST + SGST/UTGST or Inter-state IGST offline.">
+  <meta name="theme-color" content="#c2410c">
+  <meta name="description" content="India GST Invoice Calculator (2026) — split 0%, 5%, 12%, 18%, 28% exclusive or inclusive GST into Intra-state CGST + SGST/UTGST or Inter-state IGST offline under CGST/IGST Act 2017.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="IN GST CGST/SGST/IGST">
-  <meta property="og:description" content="Split India GST (5%/12%/18%/28%) inclusive or exclusive amounts into CGST+SGST or IGST offline.">
-  <title>IN GST CGST/SGST/IGST</title>
+  <meta property="og:title" content="India GST Split (CGST · SGST · IGST · 2026)">
+  <meta property="og:description" content="Offline India GST calculator (0%, 5%, 12%, 18%, 28%): Intra-state 50/50 CGST + SGST/UTGST split vs Inter-state 100% IGST, exclusive &amp; inclusive math.">
+  <title>India GST Split (CGST · SGST · IGST · 2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">IN GST CGST/SGST/IGST</strong>
-          <span class="region-badge" data-text="regionBadge">IN Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M8 7.5h8M8 10.5h8M11.5 7.5c2.2 0 3.2 1.2 3.2 2.8s-1.2 3-3.5 3H8.5l5.5 4.2" fill="none"></path>
+          </svg>
+          <strong data-text="appName">India GST Split 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">India · CGST / IGST Act 2017 · 0% / 5% / 12% / 18% / 28% Slabs</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="hi">हिन्दी</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="in-gst-invoice-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline HTML</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span id="heroLabel" class="label">Invoice Total (incl. GST)</span>
-        <span id="statusPill" class="status-pill" data-supply="intra">Intra-state · CGST 9% + SGST 9%</span>
-      </div>
-      <div class="hero-metric">
-        <output id="heroAmount" dir="ltr">₹11,800.00</output>
-      </div>
-      <div id="heroSub" class="sub-metric" dir="ltr">Taxable: ₹10,000.00 · Total GST: ₹1,800.00</div>
-      <div class="split-bar-wrap">
-        <div class="split-bar" aria-hidden="true">
-          <span id="segBase" class="seg-base" style="width: 84.75%"></span>
-          <span id="segCgst" class="seg-cgst" style="width: 7.625%"></span>
-          <span id="segSgst" class="seg-sgst" style="width: 7.625%"></span>
-          <span id="segIgst" class="seg-igst" style="width: 0%"></span>
-        </div>
-        <div id="barLegend" class="bar-legend" dir="ltr"></div>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">CBIC GST (2026): Slabs 0% · 5% · 12% · 18% · 28% · Intra-state 50/50 CGST+SGST · Inter-state 100% IGST · Composition ₹1.5 Cr / ₹75 L</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="GST Invoice Summary">
+      <div class="ms-item"><span data-text="msGross">Invoice Total</span><strong id="msGrossVal">₹11,800.00</strong></div>
+      <div class="ms-item"><span data-text="msTaxable">Taxable Base</span><strong id="msTaxableVal">₹10,000.00</strong></div>
+      <div class="ms-item"><span data-text="msTotalGst">Total GST</span><strong id="msTotalGstVal">₹1,800.00</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="two-col">
-        <div class="field">
-          <span class="label" data-text="supplyLabel">Place of supply</span>
-          <div class="seg-row" role="group">
-            <button type="button" class="mode-btn" data-supply="intra">
-              <strong data-text="supplyIntra">Intra-state</strong>
-              <small data-text="supplyIntraSub">CGST + SGST / UTGST</small>
-            </button>
-            <button type="button" class="mode-btn" data-supply="inter">
-              <strong data-text="supplyInter">Inter-state</strong>
-              <small data-text="supplyInterSub">IGST (across states)</small>
-            </button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">GST Invoice Parameters (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="intra18" data-text="presetIntra18">Intra · 18% · ₹10k</button>
+          <button type="button" class="chip" data-preset="inter18Incl" data-text="presetInter18Incl">Inter · 18% Incl.</button>
+          <button type="button" class="chip" data-preset="intra5" data-text="presetIntra5">Intra · 5% · ₹20k</button>
+          <button type="button" class="chip" data-preset="exempt0" data-text="presetExempt0">Nil / 0% · ₹50k</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="amountInr" data-text="lblAmount">Invoice amount (INR ₹)</label>
+            <input id="amountInr" name="amountInr" type="text" inputmode="decimal" autocomplete="off" value="10000.00">
+            <small class="hint" data-text="hintAmount">Taxable value (exclusive) or gross total (inclusive), ungrouped up to 2 decimals.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="gstRatePct" data-text="lblRate">GST rate slab (%)</label>
+            <select id="gstRatePct" name="gstRatePct">
+              <option value="0" data-text="rate0">0% (Nil / Exempt)</option>
+              <option value="5" data-text="rate5">5% (2.5% + 2.5%)</option>
+              <option value="12" data-text="rate12">12% (6% + 6%)</option>
+              <option value="18" data-text="rate18" selected>18% (9% + 9% Std)</option>
+              <option value="28" data-text="rate28">28% (14% + 14%)</option>
+            </select>
+            <small class="hint" data-text="hintRate">Statutory CBIC GST slabs: 0% exempt/nil-rated, 5%, 12%, 18% standard, 28%.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="supplyType" data-text="lblSupply">Place of supply</label>
+            <select id="supplyType" name="supplyType">
+              <option value="intra_state" data-text="supplyIntra" selected>Intra-state (CGST+SGST)</option>
+              <option value="inter_state" data-text="supplyInter">Inter-state (IGST 100%)</option>
+            </select>
+            <small class="hint" data-text="hintSupply">Same state/UT splits 50/50 into CGST + SGST/UTGST; cross-state levies 100% IGST.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="mode" data-text="lblMode">Calculation mode</label>
+            <select id="mode" name="mode">
+              <option value="exclusive" data-text="modeExclusive" selected>Exclusive (+ Add GST)</option>
+              <option value="inclusive" data-text="modeInclusive">Inclusive (Extract GST)</option>
+            </select>
+            <small class="hint" data-text="hintMode">Exclusive adds GST on top of taxable value; inclusive extracts GST from gross total.</small>
           </div>
         </div>
 
-        <div class="field">
-          <span class="label" data-text="modeLabel">GST calculation mode</span>
-          <div class="seg-row" role="group">
-            <button type="button" class="mode-btn" data-mode="exclusive">
-              <strong data-text="modeExclusive">Exclusive (+ GST)</strong>
-              <small data-text="modeExclusiveSub">Base → Invoice Total</small>
-            </button>
-            <button type="button" class="mode-btn" data-mode="inclusive">
-              <strong data-text="modeInclusive">Inclusive (Extract GST)</strong>
-              <small data-text="modeInclusiveSub">Total → Taxable Base</small>
-            </button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="field">
-        <span class="label" data-text="slabLabel">GST rate slab</span>
-        <div class="slab-grid" role="group">
-          <button type="button" class="slab-btn" data-slab="5">
-            <strong>5%</strong>
-            <small data-slab-sub="5">2.5% + 2.5%</small>
-          </button>
-          <button type="button" class="slab-btn" data-slab="12">
-            <strong>12%</strong>
-            <small data-slab-sub="12">6% + 6%</small>
-          </button>
-          <button type="button" class="slab-btn" data-slab="18">
-            <strong>18%</strong>
-            <small data-slab-sub="18">9% + 9%</small>
-          </button>
-          <button type="button" class="slab-btn" data-slab="28">
-            <strong>28%</strong>
-            <small data-slab-sub="28">14% + 14%</small>
-          </button>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">GST Invoice Breakdown (2026)</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
+          </div>
         </div>
-      </div>
 
-      <div class="field">
-        <div class="amount-head">
-          <label id="amountLabel" for="amountInput" class="label">Taxable amount (INR ₹)</label>
-          <button id="clearInputBtn" type="button" class="link-btn" data-text="clearInput">Clear</button>
-        </div>
-        <div class="amount-box">
-          <span class="currency-prefix" aria-hidden="true">₹</span>
-          <input id="amountInput" type="number" inputmode="decimal" min="0" max="999999999" step="any" value="10000" dir="ltr">
-        </div>
-        <div class="preset-row" role="group" aria-label="Quick amounts">
-          <button type="button" class="preset-btn" data-preset="1000" dir="ltr">₹1,000</button>
-          <button type="button" class="preset-btn" data-preset="10000" dir="ltr">₹10,000</button>
-          <button type="button" class="preset-btn" data-preset="50000" dir="ltr">₹50,000</button>
-          <button type="button" class="preset-btn" data-preset="100000" dir="ltr">₹1,00,000</button>
-        </div>
-      </div>
-    </section>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-    <section class="card breakdown-card">
-      <div class="breakdown-head">
-        <h2 class="section-title" data-text="breakdownHeading">Invoice GST Breakdown</h2>
-      </div>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiGross">Invoice Total (incl. GST)</span>
+            <strong id="kpiGrossVal" class="kpi-value">₹11,800.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTaxable">Taxable Value</span>
+            <strong id="kpiTaxableVal" class="kpi-value">₹10,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTotalGst">Total GST</span>
+            <strong id="kpiTotalGstVal" class="kpi-value">₹1,800.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiSplit">Tax Split Summary</span>
+            <strong id="kpiSplitVal" class="kpi-value">₹900 + ₹900</strong>
+          </div>
+        </div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdBase">Taxable Value</span>
-          <strong id="bdBase" class="num" dir="ltr">₹10,000.00</strong>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Statutory GST Line Items (CGST / IGST Act)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowTaxable">Taxable base value</dt><dd id="rowTaxableVal">—</dd></div>
+            <div><dt id="rowCgstLabel" data-text="rowCgst">CGST</dt><dd id="rowCgstVal">—</dd></div>
+            <div><dt id="rowSgstLabel" data-text="rowSgst">SGST / UTGST</dt><dd id="rowSgstVal">—</dd></div>
+            <div><dt id="rowIgstLabel" data-text="rowIgst">IGST</dt><dd id="rowIgstVal">—</dd></div>
+            <div><dt data-text="rowTotalGst">Total GST (exact paise)</dt><dd id="rowTotalGstVal">—</dd></div>
+            <div><dt data-text="rowSec170">Sec. 170 nearest ₹1 tax</dt><dd id="rowSec170Val">—</dd></div>
+            <div><dt data-text="rowGstShare">GST share of invoice</dt><dd id="rowGstShareVal">—</dd></div>
+            <div><dt data-text="rowGross">Invoice total (incl. GST)</dt><dd id="rowGrossVal">—</dd></div>
+            <div><dt data-text="rowWords">Amount in words (INR)</dt><dd id="rowWordsVal">—</dd></div>
+          </dl>
         </div>
-        <div class="bd-cell" id="cellCgst">
-          <span id="bdCgstLabel">CGST (9%)</span>
-          <strong id="bdCgst" class="num" dir="ltr">₹900.00</strong>
-        </div>
-        <div class="bd-cell" id="cellSgst">
-          <span id="bdSgstLabel">SGST / UTGST (9%)</span>
-          <strong id="bdSgst" class="num" dir="ltr">₹900.00</strong>
-        </div>
-        <div class="bd-cell" id="cellIgst">
-          <span id="bdIgstLabel">IGST (18%)</span>
-          <strong id="bdIgst" class="num" dir="ltr">—</strong>
-        </div>
-      </div>
 
-      <div class="totals-row">
-        <div class="total-item">
-          <span id="bdTotalGstLabel">Total GST (18%)</span>
-          <strong id="bdTotalGst" class="num" dir="ltr">₹1,800.00</strong>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
-        <div class="total-item total-item-main">
-          <span data-text="bdTotal">Invoice Total</span>
-          <strong id="bdTotal" class="num accent-text" dir="ltr">₹11,800.00</strong>
-        </div>
-      </div>
+      </section>
+    </div>
 
-      <div class="words-box">
-        <span class="muted" data-text="wordsLabel">In words</span>
-        <span id="amountWords" class="words-text" dir="ltr">Eleven Thousand Eight Hundred Rupees Only</span>
-      </div>
-
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy GST breakdown</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Statutory Basis (2026) &amp; Disclaimer</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.cbic.gov.in/" target="_blank" rel="noopener noreferrer">CBIC (cbic.gov.in) — Central Board of Indirect Taxes &amp; Customs: GST Slabs (0%, 5%, 12%, 18%, 28%), CGST/SGST &amp; IGST</a></li>
+        <li><a href="https://taxinformation.cbic.gov.in/" target="_blank" rel="noopener noreferrer">Tax Information CBIC — CGST Act 2017 Sec. 10 Composition Scheme (₹1.5 Cr / ₹75 Lakh) &amp; Sec. 170 Tax Rounding</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="roundHeading">Tax Rounding Basis</h3>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-round-mode="paise" data-text="roundPaise">Exact Paise (₹0.01 precision)</button>
-        <button type="button" class="rule-btn" data-round-mode="rupee" data-text="roundRupee">Nearest ₹1 (CGST Act Sec. 170)</button>
-      </div>
-      <p data-text="roundNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Official Basis</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>in-gst-invoice-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="in-gst-invoice.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic updates when online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-gst-invoice&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

@@ -1,0 +1,64 @@
+{
+  "slug": "in-gst-invoice",
+  "region": "IN",
+  "modelFamily": "M01",
+  "defaultLang": "en",
+  "themeColor": "#c2410c",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "India GST Split (CGST·SGST·IGST)",
+  "displayNameZh": "印度 GST 州內跨州拆算（2026）",
+  "shortName": "IN GST Split",
+  "descriptionEn": "India GST Invoice Calculator (2026) — split 0%, 5%, 12%, 18%, 28% exclusive or inclusive GST into Intra-state CGST + SGST/UTGST or Inter-state IGST offline under CGST/IGST Act 2017.",
+  "langs": ["en", "hi", "zh-TW"],
+  "presets": {
+    "intra18": {
+      "amountInr": "10000.00",
+      "gstRatePct": "18",
+      "supplyType": "intra_state",
+      "mode": "exclusive"
+    },
+    "inter18Incl": {
+      "amountInr": "11800.00",
+      "gstRatePct": "18",
+      "supplyType": "inter_state",
+      "mode": "inclusive"
+    },
+    "intra5": {
+      "amountInr": "20000.00",
+      "gstRatePct": "5",
+      "supplyType": "intra_state",
+      "mode": "exclusive"
+    },
+    "exempt0": {
+      "amountInr": "50000.00",
+      "gstRatePct": "0",
+      "supplyType": "intra_state",
+      "mode": "exclusive"
+    }
+  },
+  "directoryNames": {
+    "en": "India GST Split (CGST·SGST·IGST)",
+    "zh-TW": "印度 GST 州內跨州拆算",
+    "zh-CN": "印度 GST 州内跨州拆算",
+    "ja": "インドGST 州内・州外計算",
+    "ko": "인도 GST 세금 분할 계산기",
+    "es": "Calculadora GST (India)",
+    "pt": "Calculadora GST (Índia)",
+    "fr": "Calculateur GST (Inde)",
+    "de": "GST-Rechner (Indien)",
+    "it": "Calcolatore GST (India)",
+    "ru": "Калькулятор GST (Индия)",
+    "tr": "GST Hesaplayıcı (Hindistan)",
+    "ar": "حاسبة ضريبة GST (الهند)",
+    "hi": "भारत GST चालान विभाजन",
+    "bn": "ভারত GST চালান বিভাজন",
+    "id": "Kalkulator GST (India)",
+    "vi": "Tính thuế GST (Ấn Độ)",
+    "th": "คำนวณภาษี GST (อินเดีย)"
+  },
+  "lawScopeZh": "印度 2026 GST 發票拆算（0%/5%/12%/18%/28% 稅率級距、州內 CGST+SGST 50/50 拆帳、跨州 IGST 100%、未稅加計與含稅反推、CGST 法第 170 條整數盧比參考）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "印度 2026 GST（0%/5%/12%/18%/28%）州內 CGST+SGST 與跨州 IGST 即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（發票總額、未稅金額、GST 總稅額）與完整拆算明細",
+  "phoneReasonZh": "行動裝置快速查核印度 2026 CBIC GST 各稅率級距州內與跨州發票拆帳",
+  "desktopReasonZh": "桌面瀏覽器核對印度 2026 CGST/SGST/IGST 稅額拆算、大寫金額與 Sec. 170 參考並匯出 CSV／列印 A4"
+}
