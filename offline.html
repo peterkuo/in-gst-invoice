@@ -10,7 +10,7 @@
   <meta property="og:title" content="India GST Split (CGST · SGST · IGST · 2026)">
   <meta property="og:description" content="Offline India GST calculator (0%, 5%, 12%, 18%, 28%): Intra-state 50/50 CGST + SGST/UTGST split vs Inter-state 100% IGST, exclusive &amp; inclusive math.">
   <title>India GST Split (CGST · SGST · IGST · 2026)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ygKk0kfOO4kMb8Lrw1f1tyJwpFjssZFhUEyEz9ff7rY=' 'sha256-N5JqlSwKBDmUR3e6Y9r0/Sgbh7pKtMWzG4SV+ULjQqs=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-eQySMV6dYX2rDpPmS4yFnCcBOKLaolYEi8HOcK2nPC8=' 'sha256-wuvf8A0kArHDbmBuaMBcMnA5i8G/S9oMEU+b1C7FgFE=' 'sha256-o72MhCaIjqA6Hp1E/BaKiGN2zLwH7bGSugpRnHEEnqI='; style-src 'sha256-qMUNLXmlCHFzzvXUgXODHo3DkgaVKA5niZ9EMJ0yfAU='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2nZo/F03oOyroxZzVbhkbNLxnE6PJE+xiRUr5cMzcX4=' 'sha256-0r185oR+905HajJfoWD3imbT+HzkuJVRH+K+FGgJjnI=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-eQySMV6dYX2rDpPmS4yFnCcBOKLaolYEi8HOcK2nPC8=' 'sha256-wuvf8A0kArHDbmBuaMBcMnA5i8G/S9oMEU+b1C7FgFE=' 'sha256-epXs2ddRO3/jQ+bkRiOxH4S1mlVsyzJIJ94xbJQ+aoM='; style-src 'sha256-qMUNLXmlCHFzzvXUgXODHo3DkgaVKA5niZ9EMJ0yfAU='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <style>
 :root {
@@ -627,9 +627,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <p data-text="fixedVersion"></p>
-  </dialog>
+    <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
+</dialog>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -725,7 +726,8 @@ const messages = {
     latest: 'Already up to date.',
     updated: 'Update ready — reload the page.',
     updateFailed: 'Unable to check for updates.',
-    fixedVersion: 'Fixed offline HTML copy (does not auto-update).'
+    fixedVersion: 'Fixed offline HTML copy (does not auto-update).',
+    shareApp: "Share this app"
   },
   hi: {
     title: 'भारत GST चालान विभाजन (CGST · SGST · IGST · 2026)',
@@ -817,7 +819,8 @@ const messages = {
     latest: 'पहले से नवीनतम संस्करण है।',
     updated: 'अपडेट तैयार है — पृष्ठ पुनः लोड करें।',
     updateFailed: 'अपडेट जाँचा नहीं जा सका।',
-    fixedVersion: 'स्थिर ऑफ़लाइन HTML प्रति (स्वयं अपडेट नहीं होती)।'
+    fixedVersion: 'स्थिर ऑफ़लाइन HTML प्रति (स्वयं अपडेट नहीं होती)।',
+    shareApp: "यह ऐप शेयर करें"
   },
   'zh-TW': {
     title: '印度 GST 發票拆算（CGST · SGST · IGST · 2026）',
@@ -909,7 +912,8 @@ const messages = {
     latest: '已是最新版本。',
     updated: '更新已就緒，請重新整理頁面。',
     updateFailed: '無法檢查更新。',
-    fixedVersion: '固定離線 HTML 副本（不會自動更新）。'
+    fixedVersion: '固定離線 HTML 副本（不會自動更新）。',
+    shareApp: "分享這個 App"
   }
 };
 
@@ -8425,6 +8429,20 @@ function mountCalculatorWorkbench(config) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>

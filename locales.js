@@ -91,7 +91,8 @@ const messages = {
     latest: 'Already up to date.',
     updated: 'Update ready — reload the page.',
     updateFailed: 'Unable to check for updates.',
-    fixedVersion: 'Fixed offline HTML copy (does not auto-update).'
+    fixedVersion: 'Fixed offline HTML copy (does not auto-update).',
+    shareApp: "Share this app"
   },
   hi: {
     title: 'भारत GST चालान विभाजन (CGST · SGST · IGST · 2026)',
@@ -183,7 +184,8 @@ const messages = {
     latest: 'पहले से नवीनतम संस्करण है।',
     updated: 'अपडेट तैयार है — पृष्ठ पुनः लोड करें।',
     updateFailed: 'अपडेट जाँचा नहीं जा सका।',
-    fixedVersion: 'स्थिर ऑफ़लाइन HTML प्रति (स्वयं अपडेट नहीं होती)।'
+    fixedVersion: 'स्थिर ऑफ़लाइन HTML प्रति (स्वयं अपडेट नहीं होती)।',
+    shareApp: "यह ऐप शेयर करें"
   },
   'zh-TW': {
     title: '印度 GST 發票拆算（CGST · SGST · IGST · 2026）',
@@ -275,7 +277,8 @@ const messages = {
     latest: '已是最新版本。',
     updated: '更新已就緒，請重新整理頁面。',
     updateFailed: '無法檢查更新。',
-    fixedVersion: '固定離線 HTML 副本（不會自動更新）。'
+    fixedVersion: '固定離線 HTML 副本（不會自動更新）。',
+    shareApp: "分享這個 App"
   }
 };
 
